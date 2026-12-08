@@ -212,6 +212,7 @@ function Logo() {
         <rect x="20" y="7" width="4" height="18" rx="1.5" fill="#fff" opacity=".75" />
       </svg>
       <span className="text-[16px] font-semibold tracking-tight">Numero</span>
+      <span className="tabular text-[10px] font-medium text-ink-3" title="App version">v{__APP_VERSION__}</span>
     </div>
   )
 }

@@ -1,7 +1,7 @@
 {
   "name": "numero",
   "private": true,
-  "version": "0.1.0",
+  "version": "11162026",
   "type": "module",
   "scripts": {
     "dev": "vite",
