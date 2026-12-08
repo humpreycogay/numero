@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, BarChart3, Braces, ClipboardPaste, FileSpreadsheet, FileText, Globe, HardDrive, Link2, Scale, Table2, Trash2, Upload, Wand2, Clock, RotateCcw, ShieldCheck, AlertTriangle, Archive } from 'lucide-react'
 import { ACCEPT } from '../lib/parse'
 import { SAMPLES, sampleUrl, type Sample } from '../lib/samples'
+import { generateBigSample } from '../lib/bigSample'
 import { PRESETS } from '../lib/presets'
 import { fmtBytes } from '../lib/format'
 import { describeStorage, quotaWarning, storageStatus, type StorageStatus } from '../lib/durability'
@@ -39,10 +40,23 @@ export async function openSample(s: Sample) {
 
 async function importSample(s: Sample, label: string) {
   useStore.setState({ progress: { fraction: 0.02, label } })
-  const res = await fetch(sampleUrl(s.file))
-  if (!res.ok) throw new Error(`Could not load ${s.title} (${res.status})`)
-  const file = new File([await res.blob()], s.file)
-  await useStore.getState().startImport(file, { kind: 'sample' }, { skipPreview: true, name: s.file.replace(/\.[^.]+$/, ''), sample: s.file })
+  const t0 = performance.now()
+  let blob: Blob
+  if (s.generated) {
+    blob = await generateBigSample(undefined, (f) => useStore.setState({ progress: { fraction: 0.02 + f * 0.2, label: `Generating ${s.rows} rows` } }))
+  } else {
+    const res = await fetch(sampleUrl(s.file))
+    if (!res.ok) throw new Error(`Could not load ${s.title} (${res.status})`)
+    blob = await res.blob()
+  }
+  const made = performance.now()
+  await useStore.getState().startImport(new File([blob], s.file), { kind: 'sample' }, { skipPreview: true, name: s.file.replace(/\.[^.]+$/, ''), sample: s.file })
+  // the large sample exists to show the speed: say what it measured on this device
+  const st = useStore.getState()
+  if (s.generated && st.metas.some((m) => m.fileName === s.file)) {
+    const secs = (ms: number) => (ms / 1000).toFixed(1)
+    st.notify('info', `${s.rows} rows (${fmtBytes(blob.size)}) read and loaded in ${secs(performance.now() - made)} s, after ${secs(made - t0)} s to generate the file on this device.`)
+  }
 }
 
 export function Home() {
@@ -158,7 +172,7 @@ export function Home() {
       <section className="mt-14">
         <div className="mb-4">
           <h2 className="text-[20px] font-semibold tracking-tight">Try a sample dataset</h2>
-          <p className="mt-0.5 text-[13px] text-ink-3">Each one opens with a ready-made showcase — extra pages, formulas and prep steps you can inspect and change.</p>
+          <p className="mt-0.5 text-[13px] text-ink-3">Each one opens with a ready-made showcase — extra pages, formulas and prep steps you can inspect and change. The million-row one opens on its suggested dashboard.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {SAMPLES.map((s, i) => {
@@ -195,7 +209,7 @@ export function Home() {
         </div>
         <p className="mt-4 text-[12px] text-ink-3">
           Sources: <a className="underline hover:text-ink" href="https://github.com/vega/vega-datasets" target="_blank" rel="noreferrer">vega-datasets</a> (BSD-3-Clause) and{' '}
-          <a className="underline hover:text-ink" href="https://github.com/allisonhorst/palmerpenguins" target="_blank" rel="noreferrer">palmerpenguins</a> (CC0). The XLSX and XLS samples are converted from vega-datasets files; Coffee Chain Sales is synthetic (CC0).
+          <a className="underline hover:text-ink" href="https://github.com/allisonhorst/palmerpenguins" target="_blank" rel="noreferrer">palmerpenguins</a> (CC0). The XLSX and XLS samples are converted from vega-datasets files; Coffee Chain Sales, Online Store Events and Retail Orders are synthetic (CC0).
         </p>
       </section>
 

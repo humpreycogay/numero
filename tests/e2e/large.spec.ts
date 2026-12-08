@@ -101,3 +101,27 @@ test('a million-row CSV imports without freezing the page, and filters respond q
   expect(worstLag).toBeLessThan(1500)
   expect(filterMs).toBeLessThan(3000)
 })
+
+test('the million-row sample is generated and opens from Home', async ({ page }, info) => {
+  test.setTimeout(120_000)
+  const errors = await freshApp(page)
+  const t0 = Date.now()
+  await page.getByRole('button', { name: /Open sample Retail Orders/ }).click()
+  await expect(page.getByRole('tab', { name: 'Dashboard' })).toBeVisible({ timeout: 60_000 })
+  const openMs = Date.now() - t0
+  await expect(page.getByText('1,000,000 rows').first()).toBeVisible({ timeout: 60_000 })
+  // the message reports what was measured on this device
+  const note = page.getByText(/1,000,000 rows \(\d+(\.\d+)? MB\) read and loaded in [\d.]+ s/)
+  await expect(note).toBeVisible()
+  const text = await note.textContent()
+  await expect(page.getByRole('group', { name: /^Total records\./ })).toContainText('1M', { timeout: 60_000 })
+  // opening it again reopens the stored copy instead of generating another
+  await page.getByRole('button', { name: 'Numero home' }).click()
+  await page.getByRole('button', { name: /Open sample Retail Orders/ }).click()
+  await expect(page.getByRole('tab', { name: 'Dashboard' })).toBeVisible({ timeout: 60_000 })
+  await page.getByRole('button', { name: 'Numero home' }).click()
+  await expect(page.getByRole('button', { name: /Open sample Retail Orders/ })).toBeVisible()
+  info.annotations.push({ type: 'perf', description: `click to dashboard ${openMs} ms · ${text}` })
+  console.log(`[perf] sample click-to-dashboard=${openMs}ms · ${text}`)
+  expect(errors).toEqual([])
+})

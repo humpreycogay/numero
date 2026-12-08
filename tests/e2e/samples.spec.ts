@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { SAMPLES } from '../../src/lib/samples'
+import { BUNDLED_SAMPLES as SAMPLES } from '../../src/lib/samples'
 import { PRESETS } from '../../src/lib/presets'
 import { freshApp } from './helpers'
 
+// the generated million-row sample has no showcase and is timed in large.spec.ts
 // opening every sample twice-over would be slow, so each test opens a few in one session
 const groups = [SAMPLES.slice(0, 4), SAMPLES.slice(4, 8), SAMPLES.slice(8)]
 

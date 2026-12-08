@@ -1,3 +1,5 @@
+import { BIG_SAMPLE_FILE } from './bigSample'
+
 export interface Sample {
   file: string
   title: string
@@ -11,6 +13,8 @@ export interface Sample {
   url: string
   /** opens the full tour of features */
   featured?: boolean
+  /** built in the browser when opened (see bigSample.ts) instead of fetched from public/samples */
+  generated?: boolean
 }
 
 const VEGA = 'https://github.com/vega/vega-datasets'
@@ -100,7 +104,16 @@ export const SAMPLES: Sample[] = [
     shows: ['% change per symbol', 'Group averages', 'Anomalies'],
     source: 'vega-datasets', license: 'BSD-3-Clause', url: VEGA,
   },
+  {
+    file: BIG_SAMPLE_FILE, title: 'Retail Orders — 1 Million Rows', format: 'CSV', rows: '1,000,000', generated: true,
+    description: 'Six years of orders, about 50 MB of CSV, generated on this device when opened. Loads in a few seconds and the page stays responsive.',
+    shows: ['Large files', 'Web Worker parsing', 'Cross-filtering at scale'],
+    source: 'Synthetic, generated in the browser by src/lib/bigSample.ts', license: 'CC0-1.0', url: '',
+  },
 ]
+
+/** Samples with a file in public/samples (the generated one has none). */
+export const BUNDLED_SAMPLES = SAMPLES.filter((s) => !s.generated)
 
 export const sampleUrl = (file: string) => `${import.meta.env.BASE_URL}samples/${file}`
 

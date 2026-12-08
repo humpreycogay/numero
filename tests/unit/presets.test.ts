@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readdirSync, statSync } from 'node:fs'
 import { PRESETS } from '../../src/lib/presets'
-import { SAMPLES as SAMPLE_LIST } from '../../src/lib/samples'
+import { BUNDLED_SAMPLES as SAMPLE_LIST } from '../../src/lib/samples'
 import { buildDataset, emptyModel } from '../../src/lib/model'
 import { colMap, missingColumns, runGrouped, runKpi } from '../../src/lib/aggregate'
 import { buildChart } from '../../src/lib/chartOptions'
